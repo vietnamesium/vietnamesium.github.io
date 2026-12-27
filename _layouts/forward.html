@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Minh Thanh Nguyen</title>
+    {% if page.fallback %}
+    <meta name="robots" content="noindex">
+    {% else %}
+    <link rel="canonical" href="{{ site.destination_url }}{{ page.url }}">
+    {% endif %}
+    <script>
+      const destination = new URL({{ site.destination_url | jsonify }});
+      destination.pathname = location.pathname;
+      destination.search = location.search;
+      destination.hash = location.hash;
+      location.replace(destination.href);
+    </script>
+    {% unless page.fallback %}
+    <meta http-equiv="refresh" content="0; url={{ site.destination_url }}{{ page.url }}">
+    {% endunless %}
+  </head>
+  <body>
+    <p>Visit <a href="{{ site.destination_url }}{% unless page.fallback %}{{ page.url }}{% endunless %}">Minh Thanh Nguyen’s portfolio</a>.</p>
+  </body>
+</html>
