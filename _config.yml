@@ -1,7 +1,0 @@
-destination_url: https://minhthanh.pages.dev
-defaults:
-  - scope:
-      path: ""
-      type: pages
-    values:
-      layout: forward

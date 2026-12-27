@@ -1,0 +1,39 @@
+name: Refresh portfolio backup
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful main run ID from vietnamesium/website
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  pages: write
+  id-token: write
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Get tested site from a successful main deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/vietnamesium/website/actions/runs/$RUN_ID" | jq -e '
+            .path == ".github/workflows/site.yml" and .conclusion == "success" and
+            .head_repository.full_name == "vietnamesium/website" and .head_branch == "main" and
+            (.event == "push" or .event == "workflow_dispatch")'
+          gh run download "$RUN_ID" --repo vietnamesium/website --name site --dir dist
+          test -f dist/index.html
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
